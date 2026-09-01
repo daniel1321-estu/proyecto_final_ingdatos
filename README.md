@@ -1,106 +1,110 @@
-# Proyecto de ML: Store Sales Time Series Forecasting
-
-Este proyecto implementa un pipeline profesional de Ciencia de Datos para el análisis y predicción de ventas, utilizando datos de **Hugging Face** y una arquitectura modular de **ETL (Extract, Transform, Load)**.
+# Ingeniería de Datos — Proyecto Semestral
+**Julia · Jupyter Notebooks**
 
 ---
 
-## 📊 Arquitectura y Flujo de Datos
+## Estructura del proyecto
 
-A continuación se muestra cómo fluyen los datos a través del sistema:
-
-```mermaid
-graph TD
-    HF[Hugging Face Repo] -->|1. Extract| RAW(data/raw/ - Parquet)
-    RAW -->|2. Transform| ETL{ETL Script}
-    
-    subgraph "Proceso de Transformación (T)"
-        ETL -->|Limpieza| T1[Conversión de Tipos]
-        ETL -->|Ingeniería| T2[Features Calendario]
-        ETL -->|Agregación| T3[Ventas Diarias]
-    end
-    
-    T1 & T2 & T3 -->|3. Load| PROC(data/processed/ - Parquet)
-    
-    PROC -->|Consumo| EDA[EDA Notebooks]
-    PROC -->|Entrenamiento| ML[Modelos de Predicción]
-    
-    style HF fill:#f9f,stroke:#333,stroke-width:2px
-    style PROC fill:#00ff00,stroke:#333,stroke-width:2px
-    style ETL fill:#3498db,color:#fff
 ```
-
-## 🧼 Calidad de Datos e Imputación
-
-El pipeline de transformación aplica técnicas avanzadas para asegurar la integridad de las series temporales:
-
-- **Imputación por Constante (Cero):** Aplicado a la columna `onpromotion`. Si no existe el registro, se asume la ausencia de ofertas.
-- **Interpolación Lineal:** Se utiliza para completar huecos de hasta 3 días en la serie de ventas, manteniendo la tendencia local.
-- **Forward Fill (ffill):** Para huecos mayores o finales, se utiliza el último valor conocido para evitar rupturas en la serie.
-- **Imputación Agrupada:** Todo el proceso se realiza de forma independiente por **Tienda** y **Familia de Producto**, evitando la contaminación de tendencias entre diferentes categorías.
-
----
-
-## 🚀 Estructura del Proyecto
-
-La organización del código sigue los estándares de la industria para proyectos de Machine Learning:
-
-```mermaid
-graph LR
-    Root[proyecto_ml_data] --> Data[data/]
-    Root --> Src[src/]
-    Root --> Notebooks[notebooks/]
-    Root --> Logs[logs/]
-    
-    Data --> Raw[raw/ - Datos Brutos]
-    Data --> Processed[processed/ - Datos Limpios]
-    
-    Src --> DataSrc[data/]
-    Src --> Utils[utils/]
-    Src --> Vis[visualization/]
-    
-    DataSrc --> Download[download_hf.py]
-    DataSrc --> Process[process_sales.py]
-    
-    Notebooks --> N0[0.0-download-data.ipynb]
-    Notebooks --> N1[1.0-eda-ventas.ipynb]
+proyecto_ingenieria_datos/
+├── notebooks/
+│   ├── Notebook_01_Manejo_Datos.ipynb          ← CSV, Excel, NPZ, MAT, JLD2
+│   ├── Notebook_02_Algebra_Lineal.ipynb        ← SVD, LU, QR, Sparse, Imágenes
+│   ├── Notebook_03_Estadistica.ipynb           ← Descriptiva, Hipótesis, Confusión
+│   ├── Notebook_08_Grafos.ipynb                ← Red de vuelos, Centralidad, Dijkstra
+│   └── Proyecto_Final_Integrativo.ipynb        ← Análisis completo end-to-end
+├── data/
+│   ├── raw/         ← Datos originales descargados (NO modificar)
+│   │   ├── flights/ ← airports.dat, routes.dat (OpenFlights)
+│   │   └── images/  ← Imágenes para SVD
+│   ├── processed/   ← Datos limpios listos para análisis
+│   └── exports/     ← Resultados exportados (CSV, Excel, NPZ, MAT)
+├── src/
+│   └── utils.jl     ← Funciones utilitarias compartidas
+├── scripts/
+│   ├── setup.jl     ← Instalar todos los paquetes (ejecutar UNA VEZ)
+│   └── download_data.jl ← Descargar todos los datasets
+├── reports/
+│   ├── reporte_ejecutivo.md
+│   └── figures/
+└── Project.toml     ← Dependencias del proyecto
 ```
 
 ---
 
-## 🛠️ Cómo empezar
+## Inicio rápido
 
-### 1. Entorno Virtual y Dependencias (usando `uv`)
-Este proyecto utiliza **`uv`** para una gestión de paquetes ultra-rápida. 
+### 1. Instalar Julia
+Descargar de https://julialang.org/downloads/ (versión 1.10 LTS recomendada)
 
-- **Activar entorno:**
-  ```powershell
-  .\.venv\Scripts\activate
-  ```
-- **Instalar dependencias:**
-  ```powershell
-  uv pip install -r requirements.txt
-  ```
+O con juliaup:
+```
+winget install --id Julialang.Juliaup
+juliaup add 1.10
+```
 
-*Nota: `uv` es hasta 100x más rápido que `pip`. Si no lo tienes instalado, puedes instalarlo con `pip install uv`.*
+### 2. Instalar paquetes (solo la primera vez)
+```bash
+cd proyecto_ingenieria_datos
+julia scripts/setup.jl
+```
 
-### 2. Ejecución del Pipeline
-El proyecto está diseñado para ejecutarse de forma secuencial:
+### 3. Descargar datos
+```bash
+julia scripts/download_data.jl
+```
 
-1.  **Descarga (Extract):**
-    ```powershell
-    python src/data/download_hf_dataset.py
-    ```
-2.  **Procesamiento (Transform & Load):**
-    ```powershell
-    python src/data/process_sales.py
-    ```
-3.  **Visualización:**
-    ```powershell
-    python src/visualization/generate_reports.py
-    ```
-
-## 📝 Monitoreo y Logging
-El sistema utiliza un logger centralizado que registra cada paso del proceso en la carpeta `logs/`. Esto permite auditar la salud del pipeline y detectar errores en la transformación de los datos de forma temprana.
+### 4. Abrir notebooks
+```bash
+jupyter notebook notebooks/
+```
+O desde VS Code: instalar la extensión **Julia** y **Jupyter**, luego abrir cualquier `.ipynb`.
 
 ---
-*Desarrollado como un entorno profesional de Machine Learning con soporte para diagramas Mermaid.*
+
+## Notebooks — Guía de estudio
+
+| Notebook | Tema | Paquetes clave | Dataset |
+|----------|------|---------------|---------|
+| 01 | Manejo de Datos | CSV, DataFrames, XLSX, NPZ, MAT | Old Faithful, Titanic |
+| 02 | Álgebra Lineal | LinearAlgebra, SparseArrays | Imagen sintética/real |
+| 03 | Estadística | Distributions, HypothesisTests, StatsPlots | Old Faithful, Titanic |
+| 08 | Grafos | Graphs, SimpleWeightedGraphs | OpenFlights (USA) |
+| Final | Proyecto Integrador | Todos | OpenFlights (global) |
+
+---
+
+## Dataset: OpenFlights
+- **Aeropuertos**: 10,000+ aeropuertos de todo el mundo con coordenadas GPS
+- **Rutas**: 67,000+ rutas aéreas entre aeropuertos
+- **Fuente**: https://openflights.org/data.html (datos públicos y gratuitos)
+- **Por qué es ideal**: tiene grafos (rutas), estadística (distribución de conexiones), álgebra lineal (matriz OD) y datos tabulares (atributos de aeropuertos)
+
+---
+
+## Paquetes requeridos
+
+```julia
+CSV, DataFrames, XLSX, NPZ, MAT, JLD2,          # Notebook 01
+LinearAlgebra, SparseArrays, Images, FileIO,      # Notebook 02
+Distributions, HypothesisTests, StatsBase,        # Notebook 03
+KernelDensity, StatsPlots, Plots,                 # 03 y otros
+Graphs, SimpleWeightedGraphs,                     # Notebook 08
+Colors, IJulia                                    # Kernel Jupyter
+```
+
+---
+
+## Errores frecuentes y soluciones
+
+| Error | Causa | Solución |
+|-------|-------|---------|
+| `Package X not found` | Paquete no instalado | Ejecutar `julia scripts/setup.jl` |
+| `Kernel not found` | IJulia no instalado | `using IJulia; IJulia.installkernel("Julia")` |
+| `FileNotFoundError` | Datos no descargados | Ejecutar `julia scripts/download_data.jl` |
+| `MethodError: no method` | Versión de paquete | `using Pkg; Pkg.update()` |
+| `Images` error en Windows | ImageMagick faltante | `Pkg.add("ImageMagick")` |
+
+---
+
+*Proyecto desarrollado en Julia — El lenguaje que combina la facilidad de Python con la velocidad de C.*
